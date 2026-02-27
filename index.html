@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrustLens | Content Authenticity Verifier</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS (CDN for Rapid MVP) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            50: '#f8fafc',
+                            400: '#94a3b8',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        indigo: {
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        },
+                        emerald: {
+                            400: '#34d399',
+                            500: '#10b981',
+                        },
+                        amber: {
+                            500: '#f59e0b',
+                        },
+                        rose: {
+                            500: '#f43f5e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Styles for Animations & Glassmorphism -->
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+
+<body class="min-h-screen text-slate-50 relative overflow-x-hidden selection:bg-indigo-500/30">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2">
+                    <div
+                        class="w-8 h-8 rounded bg-indigo-500 flex items-center justify-center shadow-[0_0_15px_rgba(99,102,241,0.5)]">
+                        <i class="ph ph-shield-check text-xl text-white"></i>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight">Trust<span class="text-indigo-400">Lens</span></span>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:block">
+                    <div class="flex items-center space-x-8">
+                        <a href="#" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">How it
+                            Works</a>
+                        <a href="#" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">API
+                            Directory</a>
+                        <a href="#"
+                            class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Enterprise</a>
+                        <button
+                            class="bg-white/10 hover:bg-white/20 text-white text-sm font-medium py-2 px-4 rounded-full transition-all border border-white/10">
+                            Sign In
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content wrapper -->
+    <main
+        class="pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-[calc(100vh-80px)] flex flex-col items-center justify-center">
+
+        <!-- Stage 1: Hero & Upload (Default State) -->
+        <div id="stage-upload" class="w-full max-w-3xl mx-auto text-center space-y-12 fade-enter fade-enter-active">
+
+            <!-- Hero Typography -->
+            <div class="space-y-6">
+                <div
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-sm font-medium mb-4">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                    Live C2PA Fingerprint Detection
+                </div>
+                <h1 class="text-4xl md:text-6xl font-bold tracking-tight text-white leading-tight">
+                    Verify Digital Media With <br />
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-emerald-400">Absolute
+                        Certainty.</span>
+                </h1>
+                <p class="text-lg text-slate-400 max-w-2xl mx-auto">
+                    Upload an image to detect AI generation, digital manipulation, and verify origin metadata using our
+                    advanced cryptographic trust models.
+                </p>
+            </div>
+
+            <!-- Upload Component -->
+            <div class="relative group mt-8">
+                <!-- Glowing effect behind upload box -->
+                <div
+                    class="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-2xl blur opacity-25 group-hover:opacity-40 transition duration-1000 group-hover:duration-200">
+                </div>
+
+                <div id="drop-zone"
+                    class="upload-zone relative rounded-xl p-12 bg-slate-900/80 backdrop-blur-xl flex flex-col items-center justify-center gap-4 cursor-pointer">
+
+                    <input type="file" id="file-input" class="hidden" accept="image/*">
+
+                    <div
+                        class="w-16 h-16 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                        <i class="ph ph-upload-simple text-3xl text-indigo-400"></i>
+                    </div>
+
+                    <div class="space-y-1 text-center">
+                        <h3 class="text-xl font-medium text-slate-200">Drag & drop media here</h3>
+                        <p class="text-sm text-slate-400">or click to browse from your device</p>
+                    </div>
+
+                    <div class="text-xs text-slate-500 mt-4 flex items-center justify-center gap-4">
+                        <span class="flex items-center gap-1"><i class="ph ph-image"></i> JPG, PNG, WEBP</span>
+                        <span class="flex items-center gap-1"><i class="ph ph-lock-key"></i> Secure Analysis</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trust Badges below upload -->
+            <div class="pt-12 border-t border-slate-800 flex flex-col items-center gap-6">
+                <p class="text-sm font-medium text-slate-500 uppercase tracking-widest">Powered by trusted protocols</p>
+                <div class="flex flex-wrap justify-center gap-8 opacity-60">
+                    <div class="flex items-center gap-2 font-semibold text-slate-300"><i
+                            class="ph ph-fingerprint text-xl"></i> C2PA Protocol</div>
+                    <div class="flex items-center gap-2 font-semibold text-slate-300"><i
+                            class="ph ph-brain text-xl"></i> DeepFake ML</div>
+                    <div class="flex items-center gap-2 font-semibold text-slate-300"><i
+                            class="ph ph-file-code text-xl"></i> EXIF Forensics</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 2: Scanning / Loading (Hidden by default) -->
+        <div id="stage-scanning" class="hidden-state w-full max-w-4xl mx-auto fade-enter">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-white mb-2 flex items-center justify-center gap-3">
+                    <i class="ph ph-arrows-clockwise border-transparent animate-spin text-indigo-400"></i>
+                    Analyzing Media Topology
+                </h2>
+                <p class="text-slate-400">Running multi-model biometric and metadata extraction...</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center bg-slate-900/50 p-6 rounded-2xl border border-slate-800">
+                <!-- Image Preview with Scanner -->
+                <div
+                    class="scan-container rounded-xl overflow-hidden border border-slate-700 bg-black aspect-video relative shadow-2xl scan-active">
+                    <img id="preview-image-scanning" src="" class="w-full h-full object-contain opacity-50"
+                        alt="Scanning input">
+                    <div class="scan-grid"></div>
+                    <div class="scan-laser"></div>
+                </div>
+
+                <!-- Analysis Checklists -->
+                <div class="space-y-6">
+                    <!-- Progress Bar -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm text-slate-300">
+                            <span>Overall Progress</span>
+                            <span id="scan-percentage">0%</span>
+                        </div>
+                        <div class="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
+                            <div id="scan-progress-bar" class="h-full bg-indigo-500 progress-bar-fill w-0"></div>
+                        </div>
+                    </div>
+
+                    <!-- Steps -->
+                    <div class="space-y-4 text-sm mt-8">
+                        <div id="step-1" class="flex items-center gap-3 text-slate-500 transition-colors duration-300">
+                            <div
+                                class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700 step-icon">
+                                <i class="ph ph-dots-three"></i>
+                            </div>
+                            <span>Extracting EXIF & C2PA Metadata</span>
+                        </div>
+                        <div id="step-2" class="flex items-center gap-3 text-slate-500 transition-colors duration-300">
+                            <div
+                                class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700 step-icon">
+                                <i class="ph ph-dots-three"></i>
+                            </div>
+                            <span>Running Error Level Analysis (ELA)</span>
+                        </div>
+                        <div id="step-3" class="flex items-center gap-3 text-slate-500 transition-colors duration-300">
+                            <div
+                                class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700 step-icon">
+                                <i class="ph ph-dots-three"></i>
+                            </div>
+                            <span>Detecting Generative AI Footprints</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 3: Results Dashboard (Hidden by default) -->
+        <div id="stage-results" class="hidden-state w-full max-w-5xl mx-auto fade-enter">
+            <!-- Dashboard Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-white">Verification Report</h2>
+                    <p class="text-slate-400 mt-1">Analysis complete. Unique Hash: <code
+                            class="text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded text-xs">0x7F2A...9C41</code>
+                    </p>
+                </div>
+                <button id="btn-reset"
+                    class="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-medium border border-slate-700 transition-colors flex items-center gap-2">
+                    <i class="ph ph-arrow-counter-clockwise"></i> New Scan
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Main Authenticity Score Card -->
+                <div
+                    class="lg:col-span-1 glass-panel rounded-2xl p-8 flex flex-col items-center justify-center text-center relative overflow-hidden group">
+                    <!-- Glow -->
+                    <div class="absolute inset-0 bg-emerald-500/5 group-hover:bg-emerald-500/10 transition-colors">
+                    </div>
+
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-6 z-10">Authenticity
+                        Trust Score</h3>
+
+                    <!-- Circular Meter -->
+                    <div class="relative w-48 h-48 z-10 mb-6">
+                        <svg class="w-full h-full" viewBox="0 0 100 100">
+                            <!-- Background Circle -->
+                            <circle class="text-slate-800 stroke-current" stroke-width="8" cx="50" cy="50" r="45"
+                                fill="transparent"></circle>
+                            <!-- Progress Circle (Animated via JS) -->
+                            <circle id="score-meter"
+                                class="text-emerald-500 stroke-current score-circle score-circle-path" stroke-width="8"
+                                stroke-linecap="round" cx="50" cy="50" r="45" fill="transparent"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span class="text-5xl font-bold text-white" id="score-value">0</span>
+                            <span class="text-emerald-400 text-sm font-medium">%</span>
+                        </div>
+                    </div>
+
+                    <div class="z-10" id="trust-badge-container">
+                        <div
+                            class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-medium">
+                            <i class="ph ph-check-circle-fill"></i>
+                            Highly Authentic
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metrics & Image Preview -->
+                <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+                    <!-- Image Report Preview -->
+                    <div
+                        class="sm:col-span-2 glass-panel rounded-2xl p-2 border border-slate-800 relative bg-slate-900/50">
+                        <div
+                            class="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-3 py-1 rounded-md border border-slate-700 text-xs font-medium text-slate-300">
+                            <i class="ph ph-scan text-indigo-400 mr-1"></i> Heatmap Active
+                        </div>
+                        <img id="preview-image-result" src="" class="w-full h-64 object-cover rounded-xl"
+                            alt="Analyzed Result">
+                        <!-- Simulated heat map overlay -->
+                        <div
+                            class="absolute inset-2 bg-gradient-to-tr from-emerald-500/20 via-transparent to-indigo-500/20 mix-blend-overlay rounded-xl pointer-events-none">
+                        </div>
+                    </div>
+
+                    <!-- Metric Cards -->
+                    <div class="glass-panel rounded-xl p-5 border border-slate-800">
+                        <div class="flex items-start justify-between mb-4">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+                                <i class="ph ph-robot text-xl"></i>
+                            </div>
+                            <span class="text-xs font-medium text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded">2%
+                                Risk</span>
+                        </div>
+                        <h4 class="text-slate-400 text-sm font-medium">AI Generation Likelihood</h4>
+                        <p class="text-2xl font-semibold text-white mt-1">Minimal</p>
+                        <div class="w-full bg-slate-800 h-1.5 rounded-full mt-4">
+                            <div class="bg-emerald-400 h-1.5 rounded-full" style="width: 98%"></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-5 border border-slate-800">
+                        <div class="flex items-start justify-between mb-4">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+                                <i class="ph ph-scissors text-xl"></i>
+                            </div>
+                            <span class="text-xs font-medium text-amber-400 bg-amber-400/10 px-2 py-1 rounded">14%
+                                Risk</span>
+                        </div>
+                        <h4 class="text-slate-400 text-sm font-medium">Digital Tampering (Pixels)</h4>
+                        <p class="text-2xl font-semibold text-white mt-1">Low Evidence</p>
+                        <div class="w-full bg-slate-800 h-1.5 rounded-full mt-4">
+                            <div class="bg-amber-400 h-1.5 rounded-full" style="width: 86%"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Detailed Metadata Accordion (Static layout for MVP) -->
+            <div class="mt-6 glass-panel rounded-2xl p-6 border border-slate-800">
+                <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2"><i
+                        class="ph ph-list-magnifying-glass text-indigo-400"></i> Discovered Origin Metadata</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                    <div class="bg-slate-900/50 p-4 rounded-lg border border-slate-800">
+                        <span class="block text-slate-500 mb-1">Capture Tool</span>
+                        <span class="text-slate-200 font-medium">Apple iPhone 14 Pro</span>
+                    </div>
+                    <div class="bg-slate-900/50 p-4 rounded-lg border border-slate-800">
+                        <span class="block text-slate-500 mb-1">Color Profile</span>
+                        <span class="text-slate-200 font-medium">Display P3</span>
+                    </div>
+                    <div class="bg-slate-900/50 p-4 rounded-lg border border-slate-800">
+                        <span class="block text-slate-500 mb-1">C2PA Signature</span>
+                        <span class="text-emerald-400 font-medium flex items-center gap-1"><i class="ph ph-check"></i>
+                            Valid</span>
+                    </div>
+                    <div class="bg-slate-900/50 p-4 rounded-lg border border-slate-800">
+                        <span class="block text-slate-500 mb-1">GPS Coordinates</span>
+                        <span class="text-slate-200 font-medium">Stripped/NA</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="./js/ui.js"></script>
+    <script src="./js/app.js"></script>
+</body>
+
+</html>
